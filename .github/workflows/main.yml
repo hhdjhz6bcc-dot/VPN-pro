@@ -31,7 +31,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
-           - name: Package app
+      - name: Package app
         run: |
           cd build/Build/Products/Debug-iphonesimulator
           APP_PATH="$(find . -maxdepth 1 -type d -name '*.app' -print -quit)"
