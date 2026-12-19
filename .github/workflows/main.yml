@@ -31,10 +31,12 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
-      - name: Package app
+           - name: Package app
         run: |
           cd build/Build/Products/Debug-iphonesimulator
-          zip -r "$GITHUB_WORKSPACE/VPNPRO.zip" VPNPRO.app
+          APP_PATH="$(find . -maxdepth 1 -type d -name '*.app' -print -quit)"
+          test -n "$APP_PATH"
+          zip -r "$GITHUB_WORKSPACE/VPNPRO.zip" "$APP_PATH"
 
       - name: Save build
         uses: actions/upload-artifact@v4
