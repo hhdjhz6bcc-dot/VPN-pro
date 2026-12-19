@@ -1,0 +1,28 @@
+name: VPNPRO
+
+options:
+  bundleIdPrefix: com.vpnpro
+  deploymentTarget:
+    iOS: "16.0"
+
+targets:
+  VPNPRO:
+    type: application
+    platform: iOS
+    sources:
+      - path: .
+        excludes:
+          - .github
+          - README.md
+          - project.yml
+          - VPNPRO.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.vpnpro.client
+        PRODUCT_NAME: VPN PRO
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: VPN PRO
+        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
