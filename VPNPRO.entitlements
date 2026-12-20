@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <!-- Network Extension entitlement must be approved/configured by Apple.
-         This placeholder does not grant the entitlement by itself. -->
-</dict>
-</plist>
+<plist version="1.0"><dict>
+<key>com.apple.security.application-groups</key><array><string>group.com.vpnpro.client</string></array>
+</dict></plist>
