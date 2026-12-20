@@ -31,6 +31,23 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
+      - name: Fix and validate PacketTunnel extension metadata
+        run: |
+          APP_PATH="$(find build-device/Build/Products/Release-iphoneos -maxdepth 1 -type d -name '*.app' -print -quit)"
+          test -n "$APP_PATH"
+          EXT_PATH="$APP_PATH/PlugIns/PacketTunnel.appex"
+          PLIST="$EXT_PATH/Info.plist"
+          test -d "$EXT_PATH"
+          test -f "$PLIST"
+          /usr/libexec/PlistBuddy -c "Delete :NSExtension" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :NSExtension dict" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSExtension:NSExtensionPointIdentifier string com.apple.networkextension.packet-tunnel" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSExtension:NSExtensionPrincipalClass string PacketTunnel.PacketTunnelProvider" "$PLIST"
+          plutil -lint "$PLIST"
+          /usr/libexec/PlistBuddy -c "Print :NSExtension" "$PLIST"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST")" = "com.vpnpro.client.PacketTunnel"
+          test -f "$EXT_PATH/PacketTunnel"
+
       - name: Package unsigned IPA for Sideloadly
         run: |
           APP_PATH="$(find build-device/Build/Products/Release-iphoneos -maxdepth 1 -type d -name '*.app' -print -quit)"
