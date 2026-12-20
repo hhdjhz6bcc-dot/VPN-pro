@@ -42,12 +42,6 @@ targets:
     platform: iOS
     sources:
       - PacketTunnel/PacketTunnelProvider.swift
-    info:
-      properties:
-        CFBundleDisplayName: PacketTunnel
-        NSExtension:
-          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
-          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).PacketTunnelProvider"
     dependencies:
       - package: SwiftyXrayKit
         product: SwiftyXrayKit
@@ -57,6 +51,9 @@ targets:
         PRODUCT_NAME: PacketTunnel
         CODE_SIGN_ENTITLEMENTS: PacketTunnel/PacketTunnel.entitlements
         GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: PacketTunnel
+        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+        INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).PacketTunnelProvider"
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
         SWIFT_VERSION: "5.0"
