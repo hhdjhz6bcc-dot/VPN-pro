@@ -1,4 +1,4 @@
-name: VPNPRO
+name: NEXORA VPN
 
 options:
   bundleIdPrefix: com.vpnpro
@@ -19,10 +19,10 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.vpnpro.client
-        PRODUCT_NAME: VPN PRO
+        PRODUCT_NAME: NEXORA VPN
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: VPN PRO
+        INFOPLIST_KEY_CFBundleDisplayName: NEXORA VPN
         INFOPLIST_KEY_UIUserInterfaceStyle: Dark
         IPHONEOS_DEPLOYMENT_TARGET: "16.0"
