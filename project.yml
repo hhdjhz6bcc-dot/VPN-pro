@@ -5,6 +5,11 @@ options:
   deploymentTarget:
     iOS: "16.0"
 
+packages:
+  SwiftyXrayKit:
+    url: https://github.com/dima-u/SwiftyXrayKit.git
+    from: 1.1.0
+
 targets:
   VPNPRO:
     type: application
@@ -13,16 +18,41 @@ targets:
       - VPNPROApp.swift
       - VPNProfile.swift
       - ProfileStore.swift
+      - VPNManager.swift
       - HomeView.swift
       - AddProfileView.swift
       - ConfigImporter.swift
+    dependencies:
+      - target: PacketTunnel
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.vpnpro.client
         PRODUCT_NAME: NEXORA VPN
+        CODE_SIGN_ENTITLEMENTS: VPNPRO.entitlements
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: NEXORA VPN
         INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+
+  PacketTunnel:
+    type: app-extension
+    platform: iOS
+    sources:
+      - PacketTunnel/PacketTunnelProvider.swift
+    info:
+      path: PacketTunnel/Info.plist
+    dependencies:
+      - package: SwiftyXrayKit
+        product: SwiftyXrayKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.vpnpro.client.PacketTunnel
+        PRODUCT_NAME: PacketTunnel
+        CODE_SIGN_ENTITLEMENTS: PacketTunnel/PacketTunnel.entitlements
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        SWIFT_VERSION: "5.0"
         IPHONEOS_DEPLOYMENT_TARGET: "16.0"
