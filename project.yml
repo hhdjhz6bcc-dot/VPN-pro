@@ -10,12 +10,12 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: .
-        excludes:
-          - .github
-          - README.md
-          - project.yml
-          - VPNPRO.entitlements
+      - VPNPROApp.swift
+      - VPNProfile.swift
+      - ProfileStore.swift
+      - HomeView.swift
+      - AddProfileView.swift
+      - ConfigImporter.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.vpnpro.client
