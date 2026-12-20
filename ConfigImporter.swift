@@ -4,12 +4,16 @@ enum ConfigImportError: LocalizedError {
     case unsupportedFormat
     case invalidLink
     case invalidFile
+    case emptySubscription
+    case subscriptionRequestFailed
 
     var errorDescription: String? {
         switch self {
         case .unsupportedFormat: return "Формат пока не поддерживается."
         case .invalidLink: return "Не удалось распознать VPN-ссылку."
         case .invalidFile: return "Файл конфигурации пустой или некорректный."
+        case .emptySubscription: return "В подписке не найдено поддерживаемых серверов."
+        case .subscriptionRequestFailed: return "Не удалось загрузить подписку. Проверьте ссылку и интернет."
         }
     }
 }
@@ -38,6 +42,47 @@ struct ConfigImporter {
             source: value,
             server: host
         )
+    }
+
+    static func fetchSubscription(_ raw: String) async throws -> [VPNProfile] {
+        let value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: value),
+              let scheme = url.scheme?.lowercased(),
+              scheme == "https" || scheme == "http" else {
+            throw ConfigImportError.invalidLink
+        }
+
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 25
+        request.setValue("NEXORA VPN", forHTTPHeaderField: "User-Agent")
+
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await URLSession.shared.data(for: request)
+        } catch {
+            throw ConfigImportError.subscriptionRequestFailed
+        }
+        guard let http = response as? HTTPURLResponse,
+              (200...299).contains(http.statusCode),
+              let body = String(data: data, encoding: .utf8) else {
+            throw ConfigImportError.subscriptionRequestFailed
+        }
+
+        let compact = body.filter { !$0.isWhitespace }
+        let decoded = Data(base64Encoded: compact)
+            .flatMap { String(data: $0, encoding: .utf8) } ?? body
+
+        let profiles = decoded.components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter {
+                let lower = $0.lowercased()
+                return lower.hasPrefix("vless://") || lower.hasPrefix("vmess://") || lower.hasPrefix("trojan://")
+            }
+            .compactMap { try? parseLink($0) }
+
+        guard !profiles.isEmpty else { throw ConfigImportError.emptySubscription }
+        return profiles
     }
 
     static func parseFile(data: Data, filename: String) throws -> VPNProfile {
