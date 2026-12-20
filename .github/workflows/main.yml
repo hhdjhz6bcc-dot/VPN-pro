@@ -23,7 +23,7 @@ jobs:
       - name: Build iOS Simulator app
         run: |
           xcodebuild \
-            -project VPNPRO.xcodeproj \
+            -project "NEXORA VPN.xcodeproj" \
             -scheme VPNPRO \
             -sdk iphonesimulator \
             -configuration Debug \
