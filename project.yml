@@ -43,7 +43,11 @@ targets:
     sources:
       - PacketTunnel/PacketTunnelProvider.swift
     info:
-      path: PacketTunnel/Info.plist
+      properties:
+        CFBundleDisplayName: PacketTunnel
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).PacketTunnelProvider"
     dependencies:
       - package: SwiftyXrayKit
         product: SwiftyXrayKit
@@ -52,8 +56,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.vpnpro.client.PacketTunnel
         PRODUCT_NAME: PacketTunnel
         CODE_SIGN_ENTITLEMENTS: PacketTunnel/PacketTunnel.entitlements
-        INFOPLIST_FILE: PacketTunnel/Info.plist
-        GENERATE_INFOPLIST_FILE: NO
+        GENERATE_INFOPLIST_FILE: YES
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
         SWIFT_VERSION: "5.0"
