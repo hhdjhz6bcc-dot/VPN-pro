@@ -52,6 +52,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.vpnpro.client.PacketTunnel
         PRODUCT_NAME: PacketTunnel
         CODE_SIGN_ENTITLEMENTS: PacketTunnel/PacketTunnel.entitlements
+        INFOPLIST_FILE: PacketTunnel/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
         SWIFT_VERSION: "5.0"
