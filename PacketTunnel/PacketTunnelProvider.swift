@@ -2,7 +2,7 @@ import NetworkExtension
 import SwiftyXrayKit
 
 final class PacketTunnelProvider: NEPacketTunnelProvider {
-    private var bridge: XrayBridge?
+    private var xrayTunnel: XRayTunnel?
 
     override func startTunnel(options: [String: NSObject]?, completionHandler: @escaping (Error?) -> Void) {
         guard
@@ -25,33 +25,36 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                 completionHandler(error ?? TunnelError.providerUnavailable)
                 return
             }
-            do {
-                let shared = FileManager.default.containerURL(
-                    forSecurityApplicationGroupIdentifier: "group.com.vpnpro.client"
-                )
-                let dataDir = (shared ?? FileManager.default.temporaryDirectory)
-                    .appendingPathComponent("XrayData", isDirectory: true)
-                try FileManager.default.createDirectory(at: dataDir, withIntermediateDirectories: true)
-                let finalConfig = dataDir.appendingPathComponent("xray-final.json")
-                let xray = XrayBridge(packetFlow: self.packetFlow)
-                try xray.start(
-                    config: .url(link),
-                    dataDir: dataDir,
-                    finalConfigPath: finalConfig,
-                    preset: .mobile
-                )
-                self.bridge = xray
-                completionHandler(nil)
-            } catch {
-                completionHandler(error)
+            Task {
+                do {
+                    let shared = FileManager.default.containerURL(
+                        forSecurityApplicationGroupIdentifier: "group.com.vpnpro.client"
+                    )
+                    let dataDir = (shared ?? FileManager.default.temporaryDirectory)
+                        .appendingPathComponent("XrayData", isDirectory: true)
+                    try FileManager.default.createDirectory(at: dataDir, withIntermediateDirectories: true)
+                    let finalConfig = dataDir.appendingPathComponent("xray-final.json")
+                    let tunnel = XRayTunnel(packetFlow: self.packetFlow)
+                    try await tunnel.run(
+                        dataDir: dataDir,
+                        config: .url(link),
+                        finalConfigPath: finalConfig
+                    )
+                    self.xrayTunnel = tunnel
+                    completionHandler(nil)
+                } catch {
+                    completionHandler(error)
+                }
             }
         }
     }
 
     override func stopTunnel(with reason: NEProviderStopReason, completionHandler: @escaping () -> Void) {
-        bridge?.stop()
-        bridge = nil
-        completionHandler()
+        Task {
+            await xrayTunnel?.stop()
+            xrayTunnel = nil
+            completionHandler()
+        }
     }
 
     private enum TunnelError: LocalizedError {
