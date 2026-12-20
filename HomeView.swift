@@ -3,6 +3,7 @@ import UniformTypeIdentifiers
 
 struct HomeView: View {
     @EnvironmentObject private var store: ProfileStore
+    @StateObject private var vpnManager = VPNManager()
     @State private var showAdd = false
     @State private var showImporter = false
     @State private var importError: String?
@@ -75,14 +76,32 @@ struct HomeView: View {
                     .font(.system(size: 42, weight: .medium))
                     .foregroundStyle(.white)
             }
-            Text("КОНФИГУРАЦИЯ ГОТОВА")
+            Text(connectionStatusTitle)
                 .font(.system(size: 14, weight: .bold, design: .rounded))
                 .tracking(2)
                 .foregroundStyle(.white.opacity(0.88))
-            Text("Импортируйте сервер. Реальное подключение появится после установки VPN-движка.")
+            Text(connectionStatusDetail)
                 .font(.system(size: 13))
                 .foregroundStyle(.white.opacity(0.52))
                 .multilineTextAlignment(.center)
+            Button {
+                if vpnManager.status == .connected || vpnManager.status == .connecting {
+                    vpnManager.disconnect()
+                } else if let profile = selectedProfile {
+                    Task { await vpnManager.connect(profile: profile) }
+                }
+            } label: {
+                Label(connectButtonTitle, systemImage: vpnManager.status == .connected ? "stop.fill" : "power")
+                    .font(.system(size: 15, weight: .semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(purple)
+            .disabled(selectedProfile == nil || vpnManager.status == .disconnecting)
+            if let error = vpnManager.errorMessage {
+                Text(error).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 26)
@@ -142,6 +161,39 @@ struct HomeView: View {
                     .background(.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 16))
                 }
             }
+        }
+    }
+
+
+    private var selectedProfile: VPNProfile? {
+        store.profiles.first(where: { $0.id == store.selectedProfileID }) ?? store.profiles.first
+    }
+
+    private var connectionStatusTitle: String {
+        switch vpnManager.status {
+        case .connected: return "ЗАЩИЩЁННОЕ СОЕДИНЕНИЕ"
+        case .connecting, .reasserting: return "ПОДКЛЮЧЕНИЕ..."
+        case .disconnecting: return "ОТКЛЮЧЕНИЕ..."
+        default: return selectedProfile == nil ? "ДОБАВЬТЕ СЕРВЕР" : "КОНФИГУРАЦИЯ ГОТОВА"
+        }
+    }
+
+    private var connectionStatusDetail: String {
+        switch vpnManager.status {
+        case .connected: return "VPN-туннель активен."
+        case .connecting, .reasserting: return "Устанавливаем соединение с сервером."
+        case .disconnecting: return "Завершаем VPN-соединение."
+        default:
+            return selectedProfile == nil
+                ? "Добавьте ссылку VLESS, VMess или Trojan."
+                : "Выбран сервер: \(selectedProfile?.name ?? ""). Нажмите для подключения."
+        }
+    }
+
+    private var connectButtonTitle: String {
+        switch vpnManager.status {
+        case .connected, .connecting, .reasserting: return "Отключить"
+        default: return "Подключить"
         }
     }
 
