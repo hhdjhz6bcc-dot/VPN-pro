@@ -50,7 +50,7 @@ struct HomeView: View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
                 Text("VPN").font(.system(size: 13, weight: .bold, design: .rounded)).tracking(4).foregroundStyle(purple)
-                Text("PRO").font(.system(size: 34, weight: .black, design: .rounded)).foregroundStyle(.white)
+                Text("NEXORA").font(.system(size: 30, weight: .black, design: .rounded)).foregroundStyle(.white)
             }
             Spacer()
             Image(systemName: "shield.lefthalf.filled")
@@ -75,11 +75,11 @@ struct HomeView: View {
                     .font(.system(size: 42, weight: .medium))
                     .foregroundStyle(.white)
             }
-            Text("VPN ОТКЛЮЧЁН")
+            Text("КОНФИГУРАЦИЯ ГОТОВА")
                 .font(.system(size: 14, weight: .bold, design: .rounded))
                 .tracking(2)
                 .foregroundStyle(.white.opacity(0.88))
-            Text("Добавьте конфигурацию, чтобы подготовить подключение")
+            Text("Импортируйте сервер. Реальное подключение появится после установки VPN-движка.")
                 .font(.system(size: 13))
                 .foregroundStyle(.white.opacity(0.52))
                 .multilineTextAlignment(.center)
@@ -146,7 +146,7 @@ struct HomeView: View {
     }
 
     private var footer: some View {
-        Text("VPN PRO • Клиент конфигураций")
+        Text("NEXORA VPN • КЛИЕНТ КОНФИГУРАЦИЙ")
             .font(.system(size: 11, weight: .medium)).tracking(1)
             .foregroundStyle(.white.opacity(0.28))
             .padding(.top, 8)
