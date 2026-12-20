@@ -8,6 +8,7 @@ final class ProfileStore: ObservableObject {
     @Published var connectionState = "Не подключено"
 
     private let storageKey = "nexora.vpn.profiles"
+    private let selectedProfileKey = "nexora.vpn.selectedProfileID"
 
     init() {
         loadProfiles()
@@ -16,6 +17,7 @@ final class ProfileStore: ObservableObject {
     func add(_ profile: VPNProfile) {
         profiles.insert(profile, at: 0)
         selectedProfileID = profile.id
+        UserDefaults.standard.set(profile.id.uuidString, forKey: selectedProfileKey)
         saveProfiles()
     }
 
@@ -23,6 +25,7 @@ final class ProfileStore: ObservableObject {
         profiles.removeAll { $0.id == profile.id }
         if selectedProfileID == profile.id {
             selectedProfileID = profiles.first?.id
+            UserDefaults.standard.set(selectedProfileID?.uuidString, forKey: selectedProfileKey)
         }
         saveProfiles()
     }
@@ -34,10 +37,14 @@ final class ProfileStore: ObservableObject {
             return
         }
         profiles = savedProfiles
-        if let selectedProfileID, profiles.contains(where: { $0.id == selectedProfileID }) {
-            return
+        if let savedID = UserDefaults.standard.string(forKey: selectedProfileKey),
+           let id = UUID(uuidString: savedID),
+           profiles.contains(where: { $0.id == id }) {
+            selectedProfileID = id
+        } else {
+            selectedProfileID = profiles.first?.id
+            UserDefaults.standard.set(selectedProfileID?.uuidString, forKey: selectedProfileKey)
         }
-        selectedProfileID = profiles.first?.id
     }
 
     private func saveProfiles() {
