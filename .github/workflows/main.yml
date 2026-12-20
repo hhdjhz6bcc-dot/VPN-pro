@@ -1,17 +1,17 @@
-name: Build VPN PRO
+name: Build NEXORA VPN
 
 on:
   workflow_dispatch:
   push:
     branches:
       - main
+      - nexora-development
 
 jobs:
   build:
     runs-on: macos-15
-
     steps:
-      - name: Download source code
+      - name: Checkout source
         uses: actions/checkout@v4
 
       - name: Install XcodeGen
@@ -20,26 +20,28 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Build iOS Simulator app
+      - name: Build unsigned iPhone app
         run: |
           xcodebuild \
             -project "NEXORA VPN.xcodeproj" \
             -scheme VPNPRO \
-            -sdk iphonesimulator \
-            -configuration Debug \
-            -derivedDataPath build \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build-device \
             CODE_SIGNING_ALLOWED=NO \
             build
 
-      - name: Package app
+      - name: Package unsigned IPA for Sideloadly
         run: |
-          cd build/Build/Products/Debug-iphonesimulator
-          APP_PATH="$(find . -maxdepth 1 -type d -name '*.app' -print -quit)"
+          APP_PATH="$(find build-device/Build/Products/Release-iphoneos -maxdepth 1 -type d -name '*.app' -print -quit)"
           test -n "$APP_PATH"
-          zip -r "$GITHUB_WORKSPACE/VPNPRO.zip" "$APP_PATH"
+          mkdir -p ipa/Payload
+          cp -R "$APP_PATH" ipa/Payload/
+          cd ipa
+          zip -r "$GITHUB_WORKSPACE/NEXORA-VPN-unsigned.ipa" Payload
 
-      - name: Save build
+      - name: Upload unsigned iPhone IPA
         uses: actions/upload-artifact@v4
         with:
-          name: VPNPRO
-          path: VPNPRO.zip
+          name: NEXORA-VPN-unsigned-IPA
+          path: NEXORA-VPN-unsigned.ipa
